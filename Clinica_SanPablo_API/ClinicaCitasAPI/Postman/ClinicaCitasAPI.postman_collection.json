@@ -1,0 +1,117 @@
+{
+  "info": {
+    "name": "Clínica San Pablo API - Pruebas funcionales",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:5000"
+    },
+    {
+      "key": "citaId",
+      "value": "1"
+    }
+  ],
+  "item": [
+    {
+      "name": "01 - Listar pacientes",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/citas/pacientes"
+      }
+    },
+    {
+      "name": "02 - Listar médicos",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/citas/medicos"
+      }
+    },
+    {
+      "name": "03 - Listar citas",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/citas"
+      }
+    },
+    {
+      "name": "04 - Registrar cita",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"pacienteId\": 1,\n  \"medicoId\": 1,\n  \"fechaHora\": \"2027-01-15T10:30:00\",\n  \"motivo\": \"Consulta general\"\n}"
+        },
+        "url": "{{baseUrl}}/api/citas"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('La cita se registra con HTTP 201', function () { pm.response.to.have.status(201); });",
+              "if (pm.response.code === 201) { pm.collectionVariables.set('citaId', pm.response.json().id); }"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "05 - Consultar cita creada",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/citas/{{citaId}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Consulta correcta', function () { pm.response.to.have.status(200); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "06 - Actualizar cita",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"pacienteId\": 1,\n  \"medicoId\": 2,\n  \"fechaHora\": \"2027-01-16T11:00:00\",\n  \"motivo\": \"Control médico\"\n}"
+        },
+        "url": "{{baseUrl}}/api/citas/{{citaId}}"
+      }
+    },
+    {
+      "name": "07 - Cancelar cita",
+      "request": {
+        "method": "PATCH",
+        "url": "{{baseUrl}}/api/citas/{{citaId}}/cancelar"
+      }
+    },
+    {
+      "name": "08 - Eliminar cita",
+      "request": {
+        "method": "DELETE",
+        "url": "{{baseUrl}}/api/citas/{{citaId}}"
+      }
+    }
+  ]
+}
